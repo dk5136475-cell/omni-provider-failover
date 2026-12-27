@@ -1,0 +1,12 @@
+{
+  "name": "omni-provider-failover",
+  "version": "0.1.0",
+  "description": "Ordered failover with per-provider Retry-After handling for asynchronous JavaScript clients.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "types": "./index.d.ts",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test", "demo": "node example.js" }
+}
