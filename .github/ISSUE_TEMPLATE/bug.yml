@@ -1,0 +1,27 @@
+name: Routing bug
+description: Report a reproducible failure with synthetic data.
+body:
+  - type: markdown
+    attributes:
+      value: Never paste secrets, account identifiers, private URLs or customer data.
+  - type: input
+    id: version
+    attributes:
+      label: Package and runtime versions
+      placeholder: v0.2.0 on Node 24
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction
+      description: Use stub adapters or a local HTTP server. Include your timing options.
+      render: js
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Actual and expected provider order
+    validations:
+      required: true

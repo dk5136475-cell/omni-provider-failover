@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMNI • Provider failover playground</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#171e22;background:#f5f6f4;--border:#d6dcda;--quiet:#56635e;--green:#00664c;--ink:#152925}
+body{margin:0}main{max-width:1080px;margin:auto;padding:30px 38px}
+header,.bar,.result,footer,.controls,.actions{display:flex;gap:16px;align-items:center;justify-content:space-between}
+header{padding-bottom:19px;border-bottom:1px solid var(--border)}
+.brand{font-weight:800;letter-spacing:.06em;display:flex;align-items:center;gap:11px}
+.brand span{color:var(--quiet);font-size:14px;font-weight:500;letter-spacing:0;border-left:1px solid var(--border);padding-left:12px}
+svg{width:31px;height:31px}
+.offline{font-size:13px;display:flex;align-items:center;gap:7px;color:var(--green);font-weight:600}
+.offline:before{content:"";height:8px;width:8px;border-radius:50%;background:#069466}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.055em;margin:32px 0 10px;font-weight:700}
+p{margin:0;color:var(--quiet)}
+.controls{margin:25px 0;align-items:end;justify-content:start;gap:24px;flex-wrap:wrap}
+label{font-weight:600;font-size:14px}
+select,button{font:inherit;padding:11px 16px;border-radius:8px;border:1px solid #c8d1ce;background:white;color:inherit;cursor:pointer;font-size:14px;font-weight:600}
+select{display:block;margin-top:6px;min-width:222px}
+input{accent-color:var(--green);width:17px;height:17px;margin:0 8px 0 0}
+.check{display:flex;align-items:center;min-height:45px}
+button:hover,select:hover{border-color:var(--green);background:#ecf3ef}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #388ae9;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+#run{background:var(--green);color:white;border:1px solid var(--green);padding-inline:21px}
+#run:hover{background:#00513c}
+#reset{background:transparent;border:1px solid transparent;color:var(--quiet)}
+.panel{background:white;border:1px solid var(--border);padding:22px 26px;border-radius:16px;box-shadow:0 3px 6px #17363605}
+.bar,.mono,code{font:13px/1.5 ui-monospace,Consolas,monospace}
+.bar{color:var(--quiet);font-size:12px;letter-spacing:.05em}
+.bar strong{color:var(--ink)}
+.route{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:center;margin:20px 0 24px}
+.node{border:1px solid var(--border);border-radius:12px;min-height:118px;display:flex;flex-direction:column;justify-content:center;padding:17px 19px;background:#f8f9f8;gap:9px}
+.node b{font-size:19px;letter-spacing:-.03em}
+.node small{font-size:14px;color:var(--quiet)}
+.node.good{background:#e1f7eb;border-color:#55b693;color:#005740}
+.node.bad{background:#fff4df;border-color:#e8ae59;color:#794300}
+.node.stop{background:#fff0ef;border-color:#de8684;color:#9c3331}
+.node[class] small{color:inherit}
+.arrow{text-align:center;font-size:26px;color:#84938f}
+.result{padding:20px 24px;background:var(--ink);color:#f6fbf9;border-radius:11px;align-items:start}
+.result p{font-size:14px;margin-top:5px;color:#d2dfda}
+.result strong{font-size:19px;letter-spacing:-.02em}
+code{white-space:nowrap;color:#99f7c7;background:#224139;padding:6px 10px;border-radius:5px}
+.actions{justify-content:start;margin-top:20px;gap:10px;flex-wrap:wrap}
+footer{margin:18px 2px;font-size:13px;color:var(--quiet)}
+@media(max-width:670px){
+main{padding:17px 15px}.brand span{display:none}
+h1{margin-top:23px}.controls{gap:9px;margin:19px 0 15px}.controls label,.controls select{width:100%}
+.route{display:flex;flex-direction:column;margin:13px 0 17px}
+.node{width:100%;min-height:62px;padding:12px;flex-direction:row;justify-content:space-between;align-items:center}
+.node b{font-size:16px}.node small{text-align:right;font-size:13px}.arrow{transform:rotate(90deg);line-height:22px;font-size:20px}
+.panel{padding:16px 13px}.result{flex-direction:column;padding:16px;gap:10px}.actions{gap:7px;margin-top:14px}
+#run{width:100%}.actions button{flex:auto}footer{flex-wrap:wrap;gap:5px}.bar{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00664c"/><path d="M8 16h4c7 0 3-8 10-8M12 16c7 0 3 8 10 8" fill="none" stroke="#fff" stroke-width="2.3"/><circle cx="8" cy="16" r="3" fill="#fff"/><circle cx="23" cy="8" r="3" fill="#fff"/><circle cx="23" cy="24" r="3" fill="#abf9cd"/></svg>OMNI <span>Provider Failover</span></div>
+<div class="offline">Offline simulation</div>
+</header>
+<h1>Where does the request go?</h1>
+<p>Change the primary response, try another request or advance the clock to see recovery.</p>
+<div class="controls">
+<label>First primary response
+<select id="mode">
+<option value="429">429 · Rate limited</option>
+<option value="503">503 · Service unavailable</option>
+<option value="401">401 · Unauthorized</option>
+<option value="timeout">Timeout</option>
+<option value="ok">200 · Success</option>
+</select></label>
+<label class="check"><input id="allow" type="checkbox" checked>Allow backup provider</label>
+</div>
+<section class="panel" aria-label="Request simulator">
+<div class="bar"><strong id="seq"></strong><span id="time"></span></div>
+<div class="route">
+<div class="node"><b>Client</b><small id="origin">Request sent</small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="node" id="first"><b>Primary</b><small></small></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="node" id="second"><b>Backup</b><small></small></div>
+</div>
+<div class="result" role="status" aria-live="polite"><div><strong id="headline"></strong><p id="detail"></p></div><code id="reason"></code></div>
+<div class="actions"><button id="run" type="button">Send request →</button><button id="jump" type="button">Advance 5 seconds</button><button id="reset" type="button">Reset</button></div>
+</section>
+<footer><span>Real routing logic with simulated responses. No API keys or network calls.</span><span class="mono">v0.2.0</span></footer>
+</main>
+<script type="module">
+import { createFailover, ProviderHttpError } from '../index.js';
+const ui = id => document.getElementById(id);
+const show = (id, value) => { ui(id).textContent = value; };
+const tile = (id, tone, label) => {
+  ui(id).className = 'node ' + tone;
+  ui(id).querySelector('small').textContent = label;
+};
+function explain(title, message, reason) {
+  show('headline', title);
+  show('detail', message);
+  show('reason', reason);
+}
+let clock, serial, send;
+function restart() {
+  clock = 0;
+  serial = 0;
+  let firstCall = true;
+  const mode = ui('mode').value;
+  send = createFailover([
+    { name: 'primary', run() {
+      if (firstCall && mode !== 'ok') {
+        firstCall = false;
+        if (mode === 'timeout') return new Promise(() => {});
+        throw new ProviderHttpError(Number(mode), '5');
+      }
+      return 'ok';
+    } },
+    { name: 'backup', run: () => 'ok' }
+  ], { now: () => clock, timeoutMs: 150, cooldownMs: 5000 });
+  dispatch();
+}
+async function dispatch() {
+  const controls = document.querySelectorAll('button, input, select');
+  controls.forEach(c => c.disabled = true);
+  const allow = ui('allow').checked;
+  show('seq', 'REQUEST ' + String(++serial).padStart(2, '0'));
+  show('time', 'CLOCK  +' + (clock / 1000) + 's');
+  tile('second', '', allow ? 'Not contacted' : 'Excluded by policy');
+  tile('first', '', 'Waiting…');
+  show('origin', 'Request sent');
+  try {
+    const out = await send(null, allow ? {} : { only: ['primary'] });
+    if (out.provider === 'primary') {
+      tile('first', 'good', '200 · Success');
+      explain('Primary responded', 'No other provider received the request.', '200 OK');
+    } else {
+      const why = out.attempts[0].reason;
+      const remaining = send.status()[0].cooldownMs / 1000;
+      const label = why === 'cooldown' ? 'Skipped' : why === 'timeout' ? 'Timed out' : 'HTTP ' + why;
+      tile('first', 'bad', label + ' · ' + remaining + 's left');
+      tile('second', 'good', '200 · Success');
+      explain('Backup responded', 'The primary is cooling down. Advance 5 seconds to try it again.', String(why));
+    }
+  } catch (err) {
+    if (err.status === 401) {
+      tile('first', 'stop', '401 · Unauthorized');
+      explain('Stopped at the primary', 'An authentication error stops the chain. No fallback was attempted.', '401');
+    } else if (err.name === 'ProvidersUnavailable') {
+      tile('first', 'bad', String(err.attempts[0].reason) + ' · ' + err.retryAfterMs / 1000 + 's left');
+      explain('No eligible provider', 'This request allows only the primary. Advance the clock to try it again.', 'Unavailable');
+    } else throw err;
+  } finally {
+    controls.forEach(c => c.disabled = false);
+  }
+}
+ui('mode').onchange = ui('allow').onchange = restart;
+ui('run').onclick = dispatch;
+ui('jump').onclick = () => { clock += 5000; dispatch(); };
+ui('reset').onclick = () => { ui('mode').value = '429'; ui('allow').checked = true; restart(); };
+restart();
+</script>
+</body></html>

@@ -1,12 +1,53 @@
 {
   "name": "omni-provider-failover",
-  "version": "0.1.0",
-  "description": "Ordered failover with per-provider Retry-After handling for asynchronous JavaScript clients.",
+  "version": "0.2.0",
+  "description": "Ordered API failover for JavaScript with Retry-After cooldowns, time budgets and per-request provider restrictions.",
   "license": "MIT",
-  "private": true,
   "type": "module",
-  "exports": "./index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
   "types": "./index.d.ts",
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test", "demo": "node example.js" }
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "example.js",
+    "examples/http.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dk5136475-cell/omni-provider-failover.git"
+  },
+  "homepage": "https://github.com/dk5136475-cell/omni-provider-failover#readme",
+  "bugs": "https://github.com/dk5136475-cell/omni-provider-failover/issues",
+  "keywords": [
+    "failover",
+    "fetch",
+    "retry-after",
+    "http",
+    "rate-limit",
+    "api-client",
+    "typescript"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node example.js",
+    "demo:http": "node examples/http.js",
+    "demo:browser": "node checks/build-demo.js",
+    "check:types": "tsc --noEmit --strict --module nodenext --target es2022 checks/types.ts",
+    "check:package": "node checks/package.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }
