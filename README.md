@@ -2,14 +2,16 @@
 
 Route a JavaScript request to a backup when the primary times out, returns HTTP 429 or reports a temporary failure. A shared client remembers each provider’s cooldown. Limit any request to a list of providers you trust.
 
+[![Tests on Node 20, 22, 24 and 26](https://github.com/dk5136475-cell/omni-provider-failover/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/dk5136475-cell/omni-provider-failover/actions/workflows/test.yml)
+
 **Node.js 20+ · ES modules · TypeScript declarations · Zero runtime dependencies · MIT**
 
-[Try it offline](#try-it-offline) · [HTTP example](#use-two-json-endpoints) · [API](#api) · [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/dk5136475-cell/omni-provider-failover/releases)
+[Download the offline demo](https://github.com/dk5136475-cell/omni-provider-failover/releases/download/v0.2.0/omni-provider-failover-demo.html) · [HTTP example](#use-two-json-endpoints) · [API](#api) · [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/dk5136475-cell/omni-provider-failover/releases)
 
 ## Install from GitHub
 
 ```sh
-npm install github:dk5136475-cell/omni-provider-failover#v0.2.0
+npm install https://github.com/dk5136475-cell/omni-provider-failover/releases/download/v0.2.0/omni-provider-failover-0.2.0.tgz
 ```
 
 Save this as `demo.mjs` and run `node demo.mjs`. It simulates a rate limit without calling a service.
@@ -30,7 +32,7 @@ console.log((await ask('again')).attempts[0].reason); // cooldown
 
 ## Try it offline
 
-Clone the repository, then run the following commands in its root. They use only Node.js.
+Download the [standalone playground](https://github.com/dk5136475-cell/omni-provider-failover/releases/download/v0.2.0/omni-provider-failover-demo.html) and open it in your browser. You can also build it locally by running the following commands from the repository root with Node.js.
 
 ```sh
 npm run demo
@@ -40,7 +42,7 @@ npm run demo:browser
 
 The HTTP example starts a temporary local server. The browser command creates a self-contained `playground.html` file. Open it and send a second request while the primary is cooling down. Advance the clock to see the primary recover, or disable the backup to test a restricted route.
 
-![The playground shows a primary returning HTTP 429 and a backup succeeding.](examples/playground.png)
+[![A primary returning HTTP 429 and a backup succeeding in the playground.](examples/playground.png)](https://github.com/dk5136475-cell/omni-provider-failover/releases/download/v0.2.0/omni-provider-failover-demo.html)
 
 ## Use two JSON endpoints
 
